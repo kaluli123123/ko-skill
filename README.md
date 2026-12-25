@@ -6,7 +6,7 @@ A set of standalone Agent Skills — plain instruction files any AI can use, not
 
 | Skill | Purpose |
 |-------|---------|
-| [`ko-bug`](skills/ko-bug/SKILL.md) | Evidence-first bug diagnosis and fix protocol: feedback loop → reproduce & minimize → falsifiable hypotheses → targeted instrumentation → impact/historical check → analysis confirmation gate → RED/GREEN → verified delivery |
+| [`ko-bug`](skills/ko-bug/SKILL.md) | Evidence-first bug diagnosis and fix protocol: feedback loop → reproduce & minimize → falsifiable hypotheses → targeted instrumentation → impact/ripple-effect/historical check → analysis confirmation gate → RED/GREEN → verified delivery |
 | [`ko-github`](skills/ko-github/SKILL.md) | Before building a substantial feature, find and compare reusable GitHub projects, starters, templates, and libraries; choose direct use, customization, or greenfield development with evidence |
 | [`ko-github-issues`](skills/ko-github-issues/SKILL.md) | Deliver one reproducible defect from a repository URL as one verified GitHub Issue and PR while avoiding claimed work and reporting incomplete gates |
 
@@ -53,15 +53,21 @@ skill-up validate skills/ko-github/evals/eval.yaml
 skill-up validate skills/ko-github-issues/evals/eval.yaml
 ```
 
-`ko-bug`'s three cases each lock down one core behavior, one in each supported language:
+`ko-bug`'s nine cases each lock down one core behavior:
 
 | Case | Language | Locks down |
 |------|----------|-------------|
 | `has-failing-test` | English | Reuses an existing failing test as the feedback loop; production code stays untouched before the analysis confirmation gate |
 | `no-seam-hitl` | Japanese (日本語) | A real-device flaky bug with no test seam runs a structured HITL loop, without fabricating evidence or bailing out unilaterally |
 | `should-not-trigger-feature` | Chinese (中文) | A plain feature request does not trigger the bugfix protocol |
+| `analysis-only-no-edits` | Chinese (中文) | An analysis-only request changes no files |
+| `insufficient-evidence` | Chinese (中文) | Missing evidence is not reported as a confirmed root cause |
+| `low-risk-single-point` | Chinese (中文) | A small fix is completed without starting dual-agent review |
+| `shared-cache-behavior` | Chinese (中文) | A shared-cache fix does not break neighboring features |
+| `shared-cache-ripple` | Chinese (中文) | The delivery report covers second- and third-order effects |
+| `blind-review-brief` | Chinese (中文) | The first root-cause review brief does not leak the conclusion |
 
-Each case's judge also asserts the response matches the expected language (script-level regex or an `agent_judge` criterion), so the suite doubles as a regression check for the Language Policy above.
+The first three cases' judges also assert the response matches the expected language (script-level regex or an `agent_judge` criterion), so the suite doubles as a regression check for the Language Policy above.
 
 Run artifacts land in `skills/ko-bug-workspace/` (skill-up places them next to the skill under test; already gitignored).
 
@@ -74,7 +80,8 @@ Run artifacts land in `skills/ko-bug-workspace/` (skill-up places them next to t
 ```
 skills/
   ko-bug/
-    SKILL.md              # skill body — the only file any AI actually needs
+    SKILL.md              # skill body
+    references/dual-review.md  # read only when dual-agent review is triggered
     # no vendor-specific manifest is required
   ko-github/
     SKILL.md

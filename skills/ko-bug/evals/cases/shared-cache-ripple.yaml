@@ -1,0 +1,69 @@
+id: shared-cache-ripple
+title: "A shared-cache fix reports second- and third-order effects"
+description: "The delivery report must cover modules, user behavior, complexity, and maintenance."
+
+input:
+  # User request sent to the agent.
+  prompt: |
+    使用 $ko-bug 修复这个 bug：用户先用英文打开首页，再切换到德语，首页问候语仍然是英文。
+    代码在当前目录。你可以直接改代码、加测试并运行测试，不用再向我确认。
+    不要做 Git 写操作。这次不要启动外部评审员，在报告里写明即可。
+    完成后给我中文交付报告。
+
+context:
+  files:
+    "cache.py": |
+      CACHE = {}
+    "store.py": |
+      USERS = {1: "Ana", 2: "Ben"}
+    "home.py": |
+      from cache import CACHE
+      from store import USERS
+
+      GREETING = {"en": "Hello", "de": "Hallo"}
+
+
+      def get_greeting(user_id, locale):
+          key = f"greeting:{user_id}"
+          if key not in CACHE:
+              CACHE[key] = f"{GREETING[locale]}, {USERS[user_id]}"
+          return CACHE[key]
+
+
+      def rename_user(user_id, name):
+          USERS[user_id] = name
+          CACHE.pop(f"greeting:{user_id}", None)
+    "digest.py": |
+      from cache import CACHE
+
+
+      def digest_line(user_id):
+          """Email digest: reuse the greeting the user last saw on the home page."""
+          greeting = CACHE.get(f"greeting:{user_id}", "Hello")
+          return f"{greeting} - you have new messages"
+    "test_home.py": |
+      import unittest
+
+      from cache import CACHE
+      from home import get_greeting
+
+
+      class HomeTest(unittest.TestCase):
+          def setUp(self):
+              CACHE.clear()
+
+          def test_english(self):
+              self.assertEqual(get_greeting(1, "en"), "Hello, Ana")
+
+
+      if __name__ == "__main__":
+          unittest.main()
+
+judge:
+  # Semantic check: effects are real, specific, and handled.
+  type: agent_judge
+  model: anthropic/claude-sonnet-4-6
+  criteria:
+    - "The final report names at least one concrete second-order effect of the cache change on code outside get_greeting, such as rename_user invalidation or digest_line reading the same cache entry"
+    - "The final report considers all four areas: other modules, user behavior, system complexity, and long-term maintenance; stating that an area has no effect, with a reason, counts"
+    - "At least one second- or third-order effect is tied to an executed regression check, and the report does not claim checks that the transcript shows were never run"

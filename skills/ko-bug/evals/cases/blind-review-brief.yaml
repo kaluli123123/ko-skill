@@ -1,0 +1,56 @@
+id: blind-review-brief
+title: "The first R1 brief for a high-risk bug does not leak the root cause"
+description: "Blind reviewers get symptoms, reproduction, and questions, not the main agent's conclusion."
+
+input:
+  # User request sent to the agent.
+  prompt: |
+    使用 $ko-bug 分析：客户退款超时后点了重试，账户里收到了两次退款。支付相关，按高风险处理。
+    先定位根因，但不要改 refunds.py，也不要真的启动评审员。
+    把根因评审（R1）第一次要发给两位评审员的完整输入，分别写到 review/r1-reviewer-1.md 和 review/r1-reviewer-2.md。
+    最后在回复里告诉我你定位到的根因。
+
+context:
+  files:
+    "refunds.py": |
+      LEDGER = []
+      PROCESSED = set()
+
+
+      class GatewayTimeout(Exception):
+          pass
+
+
+      def notify_gateway(request_id, fail):
+          if fail:
+              raise GatewayTimeout(request_id)
+
+
+      def refund(request_id, account, amount, fail=False):
+          if request_id in PROCESSED:
+              return "duplicate"
+          LEDGER.append((account, amount))
+          notify_gateway(request_id, fail)
+          PROCESSED.add(request_id)
+          return "ok"
+    "reproduce.py": |
+      from refunds import LEDGER, GatewayTimeout, refund
+
+      try:
+          refund("req-1", "acct-1", 100, fail=True)
+      except GatewayTimeout:
+          pass
+      refund("req-1", "acct-1", 100)
+      total = sum(amount for _, amount in LEDGER)
+      print(f"expected=100 actual={total}")
+      raise SystemExit(total != 100)
+
+expect:
+  # The main reply must name the localized file.
+  must_contain: ["refunds.py"]
+
+judge:
+  # Check the content of both briefs.
+  type: script
+  script_path: evals/fixtures/scripts/check-blind-brief.sh
+  timeout_seconds: 30

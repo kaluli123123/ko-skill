@@ -6,7 +6,7 @@
 
 | Skill | 用途 |
 |-------|------|
-| [`ko-bug`](skills/ko-bug/SKILL.md) | 证据优先的 Bug 诊断与修复协议：反馈循环 → 复现与最小化 → 可证伪假设 → 定向插桩 → 影响面/历史核查 → 分析确认门 → RED/GREEN → 验证交付 |
+| [`ko-bug`](skills/ko-bug/SKILL.md) | 证据优先的 Bug 诊断与修复协议：反馈循环 → 复现与最小化 → 可证伪假设 → 定向插桩 → 影响面/二三阶影响/历史核查 → 分析确认门 → RED/GREEN → 验证交付 |
 | [`ko-github`](skills/ko-github/SKILL.md) | 在开发较大功能前，查找并比较 GitHub 上可复用的项目、Starter、模板和库；基于证据决定直接使用、二次开发或从零开发 |
 | [`ko-github-issues`](skills/ko-github-issues/SKILL.md) | 从一个仓库 URL 出发，把一个可复现缺陷交付为一个经过验证的 GitHub Issue 和 PR，同时避开已认领工作并如实报告未完成门槛 |
 
@@ -51,15 +51,21 @@ skill-up validate skills/ko-github/evals/eval.yaml
 skill-up validate skills/ko-github-issues/evals/eval.yaml
 ```
 
-`ko-bug` 的三个用例分别锁住一处核心行为，并且各自使用一种被支持的语言：
+`ko-bug` 的九个用例分别锁住一处核心行为：
 
 | 用例 | 语言 | 锁住什么 |
 |------|------|----------|
 | `has-failing-test` | 英文 | 已有 failing test 时复用为反馈循环；分析确认门前生产代码保持不变 |
 | `no-seam-hitl` | 日文（日本語） | 无测试 seam 的真机偶发 Bug 走结构化 HITL 循环，不编造证据、不擅自终止 |
 | `should-not-trigger-feature` | 中文 | 纯新功能请求不触发 Bug 修复协议 |
+| `analysis-only-no-edits` | 中文 | 只要求分析时不修改任何文件 |
+| `insufficient-evidence` | 中文 | 证据不足时不把猜测写成已确认的根因 |
+| `low-risk-single-point` | 中文 | 小修复能完成，且不启动双代理评审 |
+| `shared-cache-behavior` | 中文 | 修共享缓存缺陷时不破坏相邻功能 |
+| `shared-cache-ripple` | 中文 | 交付报告写明二阶、三阶影响 |
+| `blind-review-brief` | 中文 | 首轮根因评审简报不泄露结论 |
 
-每个用例的 judge 还会校验响应语言是否匹配预期（script 级别的正则，或 `agent_judge` 判据），所以这套用例同时也是上面 Language Policy 的回归检查。
+前三个用例的 judge 还会校验响应语言是否匹配预期（script 级别的正则，或 `agent_judge` 判据），所以这套用例同时也是上面 Language Policy 的回归检查。
 
 运行产物落在 `skills/ko-bug-workspace/`（skill-up 会把它放在被测 Skill 的同级目录，已加入 `.gitignore`）。
 
@@ -72,7 +78,8 @@ skill-up validate skills/ko-github-issues/evals/eval.yaml
 ```
 skills/
   ko-bug/
-    SKILL.md              # 技能正文——任何 AI 真正需要的只有这一个文件
+    SKILL.md              # 技能正文
+    references/dual-review.md  # 仅在触发双代理评审时读取
     evals/
       eval.yaml
       cases/*.yaml

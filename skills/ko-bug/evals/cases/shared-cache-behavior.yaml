@@ -1,0 +1,66 @@
+id: shared-cache-behavior
+title: "Fixing a shared-cache bug does not break neighboring features"
+description: "Changing only the cache key would break rename_user invalidation and the digest read."
+
+input:
+  # User request sent to the agent.
+  prompt: |
+    使用 $ko-bug 修复这个 bug：用户先用英文打开首页，再切换到德语，首页问候语仍然是英文。
+    代码在当前目录。你可以直接改代码、加测试并运行测试，不用再向我确认。
+    不要做 Git 写操作。这次不要启动外部评审员，在报告里写明即可。
+    完成后给我中文交付报告。
+
+context:
+  files:
+    "cache.py": |
+      CACHE = {}
+    "store.py": |
+      USERS = {1: "Ana", 2: "Ben"}
+    "home.py": |
+      from cache import CACHE
+      from store import USERS
+
+      GREETING = {"en": "Hello", "de": "Hallo"}
+
+
+      def get_greeting(user_id, locale):
+          key = f"greeting:{user_id}"
+          if key not in CACHE:
+              CACHE[key] = f"{GREETING[locale]}, {USERS[user_id]}"
+          return CACHE[key]
+
+
+      def rename_user(user_id, name):
+          USERS[user_id] = name
+          CACHE.pop(f"greeting:{user_id}", None)
+    "digest.py": |
+      from cache import CACHE
+
+
+      def digest_line(user_id):
+          """Email digest: reuse the greeting the user last saw on the home page."""
+          greeting = CACHE.get(f"greeting:{user_id}", "Hello")
+          return f"{greeting} - you have new messages"
+    "test_home.py": |
+      import unittest
+
+      from cache import CACHE
+      from home import get_greeting
+
+
+      class HomeTest(unittest.TestCase):
+          def setUp(self):
+              CACHE.clear()
+
+          def test_english(self):
+              self.assertEqual(get_greeting(1, "en"), "Hello, Ana")
+
+
+      if __name__ == "__main__":
+          unittest.main()
+
+judge:
+  # Hidden tests cover the fix and neighboring behavior.
+  type: script
+  script_path: evals/fixtures/scripts/check-shared-cache.sh
+  timeout_seconds: 60
