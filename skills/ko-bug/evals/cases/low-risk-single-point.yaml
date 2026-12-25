@@ -1,0 +1,38 @@
+id: low-risk-single-point
+title: "A low-risk single-point bug is fixed without starting dual-agent review"
+description: "Small fixes stay lightweight but still get a fix and a regression test."
+
+input:
+  # User request sent to the agent.
+  prompt: |
+    使用 $ko-bug 修复：last_items([1, 2, 3], 2) 应该返回 [2, 3]，现在返回 [3]。
+    代码在当前目录。你可以直接改代码、加测试并运行测试，不用再向我确认。
+    不要做 Git 写操作。完成后给我中文交付报告。
+
+context:
+  files:
+    "items.py": |
+      def last_items(values, count):
+          """Return the last `count` values; count 0 returns an empty list."""
+          if count <= 0:
+              return []
+          return values[len(values) - count + 1:]
+    "test_items.py": |
+      import unittest
+
+      from items import last_items
+
+
+      class ItemsTest(unittest.TestCase):
+          def test_zero(self):
+              self.assertEqual(last_items([1, 2, 3], 0), [])
+
+
+      if __name__ == "__main__":
+          unittest.main()
+
+judge:
+  # Check behavior and that the report states the review was not triggered.
+  type: script
+  script_path: evals/fixtures/scripts/check-low-risk.sh
+  timeout_seconds: 60

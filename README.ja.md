@@ -51,15 +51,21 @@ skill-up validate skills/ko-github/evals/eval.yaml
 skill-up validate skills/ko-github-issues/evals/eval.yaml
 ```
 
-`ko-bug` の 3 つのケースはそれぞれ核となる挙動を 1 つずつ固定しており、対応言語も 1 つずつ異なります：
+`ko-bug` の 9 つのケースはそれぞれ核となる挙動を 1 つずつ固定しています：
 
 | ケース | 言語 | 固定している挙動 |
 |--------|------|-------------------|
 | `has-failing-test` | 英語 | 既存の failing test をフィードバックループとして再利用する。分析確認ゲートより前は本番コードを変更しない |
 | `no-seam-hitl` | 日本語 | テスト seam のない実機の偶発的なバグでは、構造化された HITL ループに切り替える。証拠を捏造したり、独断で打ち切ったりしない |
 | `should-not-trigger-feature` | 中国語（中文） | 純粋な機能追加リクエストではバグ修正プロトコルを発動しない |
+| `analysis-only-no-edits` | 中国語（中文） | 分析のみの依頼ではファイルを変更しない |
+| `insufficient-evidence` | 中国語（中文） | 証拠が不足している場合、推測を確定した根本原因として報告しない |
+| `low-risk-single-point` | 中国語（中文） | 小さな修正は、デュアルエージェントレビューを起動せずに完了する |
+| `shared-cache-behavior` | 中国語（中文） | 共有キャッシュの修正で隣接機能を壊さない |
+| `shared-cache-ripple` | 中国語（中文） | 完了報告に二次・三次の影響を記載する |
+| `blind-review-brief` | 中国語（中文） | 最初の根本原因レビュー用ブリーフで結論を漏らさない |
 
-各ケースの judge はレスポンスの言語が期待どおりかも検証します（スクリプトレベルの正規表現、または `agent_judge` の判定基準）。そのため、このテストスイート自体が上記 Language Policy のリグレッションチェックも兼ねています。
+最初の 3 つのケースの judge はレスポンスの言語が期待どおりかも検証します（スクリプトレベルの正規表現、または `agent_judge` の判定基準）。そのため、このテストスイート自体が上記 Language Policy のリグレッションチェックも兼ねています。
 
 実行時の成果物は `skills/ko-bug-workspace/` 配下に生成されます（skill-up がテスト対象 Skill と同じ階層に置きます。すでに `.gitignore` 済みです）。
 
@@ -72,7 +78,8 @@ skill-up validate skills/ko-github-issues/evals/eval.yaml
 ```
 skills/
   ko-bug/
-    SKILL.md              # Skill 本体——どの AI にとっても本当に必要なのはこのファイルだけ
+    SKILL.md              # Skill 本体
+    references/dual-review.md  # デュアルエージェントレビューの発動時のみ読み込む
     # ベンダー固有のマニフェストは不要
   ko-github/
     SKILL.md

@@ -7,6 +7,8 @@ description: Evidence-first bug diagnosis and fix protocol. Use it when the user
 
 Diagnose already-broken behavior through representative reproduction, minimization, falsifiable hypotheses, RED→GREEN, and end-to-end evidence. Read repository rules, `CONTEXT.md`, relevant ADRs, and project docs before choosing actual project commands; assume no particular language, framework, runtime, or deployment.
 
+Read this file to the end before Stage 0. If a tool truncates it, read the remaining line ranges first; skipped sections contain confirmation, review, and delivery gates.
+
 ## Language Policy
 
 Use the language explicitly requested in the current message; otherwise match its natural language among English, Chinese, Japanese, Korean, Spanish, French, and Portuguese. Default to English if unsupported or unclear.
@@ -16,12 +18,20 @@ Never translate technical identifiers: paths, commands, code, logs, stack traces
 ## Non-negotiable Rules
 
 - **Evidence before theory:** establish a fast signal asserting the exact symptom, reproduce at full fidelity, then minimize one variable at a time. Without evidence, record gaps rather than inventing facts, identifiers, or conclusions.
+- **Observation is not explanation:** separate user-reported symptoms, agent-observed results, hypotheses, and confirmed conclusions. Cite evidence for each; a historical match or absent log entry alone does not prove a cause. Logs are optional evidence, not a prerequisite when a representative reproduction, trace, debugger, or measurement establishes causality.
 - **Falsifiable hypotheses:** specify predictions and minimal verification actions. Locate the causal mechanism at a specific `file:line`, function, branch, or equivalent config/data/protocol boundary.
 - **Representative RED→GREEN:** observe the target failure before the production fix, then pass the same test. If no correct seam represents the real call chain, use Stage 2's original loop and report “no correct seam.”
 - **Redact before display:** replace credentials, cookies, user data, and signed URLs with `<REDACTED>` in logs, requests, HARs, traces, dumps, and environment output.
 - **Permission is separate from evidence:** a general review request authorizes neither execution nor edits. Respect read-only scope. Git writes—including `worktree add`, `add`, `commit`, `push`, `merge`, `checkout`, and `stash`—require explicit authorization; testing or editing permission does not supply it. Reuse explicit existing authorization for its covered action; never require it twice.
-- **Adversarial dual-agent review for medium-or-higher risk:** root cause and final fix are each blind-reviewed by two independent agents (Codex and Claude) in opposed Red/Blue roles; the main agent adjudicates by executed evidence, never by vote or persuasion. See “Dual-Agent Red/Blue Review”.
+- **Adversarial dual-agent review for medium-or-higher risk:** two independent read-only agents (Codex and Claude) diagnose the root cause blind, then challenge it and the final fix in opposed Red/Blue roles; the main agent runs their checks and adjudicates by executed evidence, never by vote or persuasion. See “Dual-Agent Red/Blue Review”.
+- **Look past the direct effect:** never judge a change only by what it immediately fixes. Trace its second- and third-order effects before editing and again on the final diff. See “Ripple effects” in Stage 5b.
 - **Two failed fixes maximum:** count attempts as defined in Stage 7, then stop patching and request new evidence or a planning flow with a pre-approved task list.
+
+## Stage Progress
+
+Follow the stage dependencies, not a checklist of tools. Reuse recorded evidence rather than repeating a completed step. Mark each applicable stage `verified`, `pending`, `blocked`, or `not applicable`, with its result/evidence or reason. A proposed command is `pending`, not an executed result; an unavailable source is `blocked`, not “no hit.”
+
+Finish the currently known symptom inventory before hypotheses; update it when new observations arrive. Conditional logging, SQL, and history sources may be not applicable with a reason. Missing evidence blocks only conclusions that depend on it: continue independent authorized investigation, and apply the existing stop conditions when their criteria are met. For read-only analysis, report unmet execution gates without pretending they passed or treating a repair as authorized.
 
 ## Stage 0: Rules and Boundaries
 
@@ -43,7 +53,14 @@ Stop, report evidence, and request a planning flow with a pre-approved task list
 
 ## Stage 1: Intake
 
-Record source, version, platform/runtime, preconditions, reproduction steps, expected/actual behavior, frequency, raw errors, logs, and attachments. Show only relevant redacted evidence. List material gaps and request the missing evidence; do not speculate.
+Record a short title, source, version, platform/runtime, preconditions, reproduction steps, expected/actual behavior, frequency, first/last occurrence, recent relevant changes, raw errors, logs, and attachments where available. Show only relevant redacted evidence. Retrieve material gaps from authorized files/tools first; ask only for information that remains unavailable and affects diagnosis.
+
+Before choosing the loop, separate:
+
+- **Symptoms:** observable failures only, each with its source, affected conditions, and expected/actual result. Label user-reported versus independently observed facts; keep explanations in Stage 4.
+- **Initial impact map:** affected entry points, modules/services, platforms/versions, and data boundaries, linked to evidence. Mark suspected dependencies as hypotheses and unknown reach as unknown; refine this map after localization.
+
+Intake is sufficient when the known symptoms are recorded and remaining material gaps are explicit, not when every optional field is filled.
 
 ## Stage 2: Tight Feedback Loop
 
@@ -83,7 +100,7 @@ For nondeterministic failures, maintain frequency/run counts; reliable discrimin
 
 ## Stage 4: Ranked Hypotheses
 
-Before testing, show 3–5 ranked candidates:
+Before testing, show up to five evidence-supported ranked candidates; do not invent extra causes to fill a quota:
 
 ```text
 Hypothesis: <specific mechanism>
@@ -100,6 +117,14 @@ Tie every probe to a prediction. Prefer debugger/REPL, then minimal input/output
 
 Assign temporary logs a unique `[DEBUG-<short-tag>]` per round, record markers for cleanup, and exclude unredacted secrets or user content. Use measurement tools for performance. Change one variable and record whether each result strengthens or weakens a hypothesis.
 
+### Conditional Evidence Plan
+
+Use only evidence channels relevant to a prediction; do not force logs or SQL into every bug. For each proposed probe, record the hypothesis, discovered source, exact command or capture action, bounded scope, predicted observation, and execution/result status.
+
+- **Logs/traces:** discover configured sinks, paths, event names, and available correlation fields first. Filter by the incident time window and known request/session identifier, retaining relevant lines around the failure. Do not invent a log path or treat missing logging as proof that an operation never ran.
+- **Data/SQL:** apply only when persistence or data consistency is on the causal path. Inspect the actual schema, dialect, and access constraints before writing queries; use known identifiers and parameters, explicit columns, and bounded time/key ranges and row limits. Check expected invariants or compare relevant records, not arbitrary table samples. Prefer a local snapshot or approved read-only connection; even a read-only production query needs authorization and a bounded cost. No writes, locking reads, mutating functions, or expensive query-plan execution as diagnostic shortcuts.
+- **Unknown sources:** when logs, schema, or access are unavailable, state exactly what is missing and provide a discovery/capture step. Label any placeholder query as a non-executable template; never present fabricated identifiers as runnable SQL. A proposed probe remains pending until its output is observed.
+
 Complete only with a specific source/config/data/protocol location and an evidenced causal chain explaining the symptom. Re-rank or request evidence if uncertain; apply the global stop condition if localization remains impossible. Never promote the leading hypothesis to fact without proof.
 
 ## Stage 5b: History and Impact
@@ -107,60 +132,28 @@ Complete only with a specific source/config/data/protocol location and an eviden
 Before analysis confirmation:
 
 - **History:** run `git log -L <start-line>,<end-line>:<file>` or `git blame` plus `git log -S<keyword>`. Record the most recent 1–3 relevant commits/PRs/issues; write “no history” for a non-Git repository.
-- **Related bugs:** search the defect archive (such as `docs/bugs/`), issue tracker, and CHANGELOG once each using raw error keywords and module name. Record hits, “no hit (searched X/Y/Z),” or unavailable sources.
-- **Regression scope:** direct callers and tests from matching historical commits are must-test; other module entry points are suggested; indirect dependents receive spot-checks.
-- **Risk/options:** internal logic without persistence is low risk; public interfaces, persistence, or protocols are medium; concurrency, migrations, security, or payments are high. Compare the minimal fix with an alternative, or state “no alternative, because: …”.
-- **Remaining investigation:** provide concrete logging/query/capture commands for unresolved gaps, or “none.”
+- **Related bugs:** search available defect archives (such as `docs/bugs/`), issue trackers, and CHANGELOG using raw error keywords and module name. Record sources, terms, hits, and coverage limits; distinguish “no hit” from an unavailable or unsearched source. A historical match suggests a hypothesis or regression case, not proof of today's root cause.
+- **Regression scope:** refine the impact map into must-test / suggested / spot-check rows. Each row names the entry point/platform/data boundary, why it is affected, concrete command or manual steps, expected observable result, and execution status. Must-test covers the original unminimized symptom, the causal boundary and its failure/success cases, direct callers, and relevant tests from matching historical changes. Other module entry points are suggested; indirect dependents receive spot-checks. Promote either tier to must-test when shared state, contracts, persistence, concurrency, or security make it part of the causal path.
+- **Repair risk/options:** assess change risk separately from incident priority: internal logic without persistence is usually low; public interfaces, persistence, or protocols are at least medium; concurrency, migrations, security, or payments require high-risk review. State scope and evidence gaps rather than automatically calling an unlocalized fix low-risk. Compare the minimal fix with an alternative, or state “no alternative, because: …”.
+- **Ripple effects:** reason beyond the direct (first-order) effect: second-order = what reacts to the changed behavior; third-order = what those reactions cause over time. Scale the depth to repair risk: for a low-risk fix, cover only the chosen option, one short line per area; for medium or higher, cover every compared option in full. Always consider all four areas, writing “none found, because: …” where nothing applies:
+  - **Other modules:** callers, shared state, caches, events, retries, timing, and code or data that relied on the old (even buggy) behavior;
+  - **User behavior:** changed flows, workarounds users already adopted, new misuse, extra waiting or retries, and old clients or existing data;
+  - **System complexity:** new branches, states, flags, special cases, coupling, or duplicated rules;
+  - **Long-term maintenance:** what future changes must remember, test and operational burden, and cleanup or migration debt.
+
+  Write each material effect as `change → second-order → third-order`, with evidence or an explicit `hypothesis` label, likelihood/severity, and handling: avoid, test, monitor, or accept with a reason. Stop a chain when the next step has no plausible mechanism; do not invent effects to fill it. Add verifiable effects to the regression rows; material ones raise the repair risk and may change the chosen option. Report effects outside the confirmed root cause instead of expanding the fix; apply the global stop conditions if they require wider work.
+- **Incident priority:** use the repository's P0–P3 rubric if present. Otherwise use provisional defaults: P0 = ongoing widespread outage, irreversible data loss, or active severe security exposure; P1 = a core flow blocked for a significant group without a viable workaround; P2 = limited degradation with a viable workaround; P3 = minor impact with core flows intact. Give impact, reach, frequency, workaround, and confidence as evidence. Unknown impact means “unassessed” or an explicitly conditional rating, not an invented P-level. Assess urgent incidents at intake; refine with evidence instead of waiting until this stage.
+- **Remaining investigation:** reference the pending/blocked probes from Stage 5's evidence plan, or “none.”
 
 For GitHub history or issue lookup, use `gh`, quote API URLs in shells, and exhaust pagination—including nested GraphQL comments/threads—before claiming complete coverage. A 100-row list is a preview. Lookup does not authorize publication.
 
 ## Dual-Agent Red/Blue Review
 
-Two checkpoints share one mechanism: **R1 root-cause review** (after Stage 5b, before the Analysis Confirmation Gate) and **R2 final-fix review** (after Stage 7 GREEN, before Stage 8).
-
-### Trigger
+Two checkpoints: **R1 root-cause review** (after Stage 5b, before the Analysis Confirmation Gate) and **R2 final-fix review** (after Stage 7 GREEN, before Stage 8).
 
 Run when repair risk (Stage 5b) is medium or higher—public interface, persistence, protocol, concurrency, migration, security, payments—or when a fix attempt has already failed once. Skip for low-risk single-point fixes and state “dual review: not triggered, risk low”. A user may still request it explicitly.
 
-### Agents and Fallback
-
-- Use one Codex agent (`codex exec -s read-only`, non-interactive) and one Claude agent (Agent tool). Check availability first (`command -v codex`; Agent tool present).
-- **Models and effort (fixed):** Claude agent = the highest available Opus version at run time (e.g. if Opus 5.5 is the newest, use `claude-opus-5-5`; take the newest Opus ID from the environment/model list, never hardcode a version in this skill); Codex agent = the highest available Sol model. Both at reasoning effort `medium`.
-  - Claude: Agent tool with `model: "opus"` (resolves to the newest Opus) and `effort: "medium"`; if the environment lists an explicit newer Opus ID, state it in the report.
-  - Codex: discover the newest Sol via `codex debug models` (filter slugs ending in `-sol`, `visibility: list`, lowest `priority` number = highest/newest; e.g. `gpt-6.2-sol`), then run `codex exec -m <that-slug> -c model_reasoning_effort=medium -s read-only`. Do not rely on `~/.codex/config.toml` defaults (its default effort may be `low`).
-  - If the newest Opus/Sol is unavailable, use the next-highest of the same family and record the actual model IDs and effort used; never silently substitute a different family (use the fallback rule below only for whole-agent unavailability).
-- If either is unavailable, fall back to two isolated agents of the available kind and report “not cross-model” in the review result. If neither is available, mark the review `blocked`; never simulate it in the main context.
-- Reviewers are read-only: no edits, no Git writes, no production instrumentation. Each runs in an isolated context and cannot see the other's output during its round.
-
-### Blind Input
-
-Give reviewers only: the redacted symptom inventory, the reproduction/loop command and output, the repository path/diff, and the review scope below. **Do not pass** the main agent's root-cause conclusion, ranking, preferred fix, or any leaning; do not ask them to choose between named options. Apply the redaction rule before anything leaves the machine (Codex is an external service): no credentials, cookies, user data, signed URLs; follow repository privacy/GDPR rules.
-
-### Roles
-
-- **Red (attacker):** tries to refute the root cause or the fix. Every claim must come with an executable falsifier: a failing test, a triggering input, or a concrete unfixed sibling call site with `file:line`. An opinion without a falsifier is recorded as “unverified concern”, not a finding.
-- **Blue (defender):** tries to establish that the root cause/fix holds. Every claim must come with executed commands and retained redacted output.
-- Assign Codex and Claude to opposite roles in round 1 and swap in round 2, so no model's disposition decides the outcome. Maximum 2 rounds, consistent with the two-failed-fix limit.
-
-### Adjudication
-
-The main agent executes each side's evidence and decides by results. No majority vote, no model acts as judge, and rhetoric does not count. If executed evidence from both sides conflicts or cannot be run, stop and hand the dispute to the user with both evidence sets; do not pick silently. A Red falsifier that reproduces counts as a failed R2 and as one fix attempt (Stage 7).
-
-### Review Scope (each answered with evidence)
-
-R1 (root cause): Is the localized `file:line` mechanism causally sufficient for every recorded symptom? Which symptoms or hypotheses remain unexplained? Is any competing hypothesis unfalsified?
-
-R2 (final fix):
-
-1. **Fixed?** Rerun the original, unminimized scenario and the Stage 2 loop; reading code alone does not count.
-2. **Spread or sibling?** Is this one instance of a wider defect? Search the repository for the same pattern/contract/shared state and list sibling call sites with status (fixed / also affected / unaffected, with reason); decide whether the fix addresses the root cause or only the symptom.
-3. **Side effects?** List changed behavior, callers, shared state, persistence/protocol boundaries; verify with existing and characterization tests that no other logic changes or new bug appears; map to the Stage 5b regression rows.
-4. **Test validity:** with the fix reverted in a scratch copy/worktree-safe way, the regression test must fail again; otherwise it does not guard the bug.
-5. **Minimality:** the diff contains nothing unrelated to the confirmed root cause.
-
-### Result
-
-Report per scope item: actual model IDs and effort of both agents, verdict, Red falsifiers and their execution results, Blue evidence, agent kinds used (cross-model or fallback), rounds, and unresolved disputes. Unexecuted checks stay `pending`; approval by a reviewer cannot turn a hypothesis into proof. Open items from R2 block Stage 8 completion.
+When triggered, read `references/dual-review.md` in full before launching anything and follow it. It defines the launch commands per host, blind briefs, two-step R1, R2 questions, adjudication, and result format. Reviewers only read; the main agent executes their checks. If the file or both reviewers are unavailable, mark the review `blocked`; never simulate it in the main context. Open R2 items block Stage 8 completion.
 
 ## Analysis Confirmation Gate
 
@@ -168,12 +161,14 @@ Before Stage 6, send the analysis report once. Wait for explicit implementation 
 
 Include:
 
-1. Intake, redacted evidence, actual RED commands/results, minimal reproduction, frequency and run count;
-2. Ranked hypotheses, predictions, verification results, root-cause location and call chain;
-3. Open investigation suggestions, historical changes, and related bugs;
-4. Must-test/suggested/spot-check scope, risk, proposed changes, and compared options;
-5. Unresolved evidence, permission needs, and conditions required before implementation.
+1. Title/intake, symptom inventory and impact map, redacted evidence, actual RED commands/results, minimal reproduction, frequency and run count;
+2. Ranked hypotheses, predictions, verification results, root-cause location and call chain, or an explicit unconfirmed status;
+3. Pending/blocked evidence probes, historical changes, related bugs, and source coverage;
+4. Actionable must-test/suggested/spot-check rows, incident priority and rationale, separate repair risk, proposed changes, and compared options with their ripple effects;
+5. Unresolved evidence, permission needs, stage statuses, and conditions required before implementation.
 6. R1 dual-agent root-cause review result (or “not triggered, risk low” / `blocked`).
+
+Use this as one evolving report, not a second copy of the investigation. For analysis-only or blocked delivery, keep pending observations and unverified regression rows visible; report a confirmed root cause only when Stage 5's causal evidence exists. Human review may validate evidence, resolve disputed impact, or grant permission, but approval alone cannot turn a hypothesis or unexecuted check into proof.
 
 ## Stage 6: Isolation and RED
 
@@ -194,6 +189,8 @@ Failure to reach GREEN, or continued failure of the original loop, counts as one
 
 Run applicable static, build, contract, database, native-platform, and device checks identified from the actual project.
 
+Recheck Stage 5b's ripple effects against the actual diff, whatever the risk level: add effects the plan missed, run their regression rows, and return to the Analysis Confirmation Gate if a new material effect falls outside the authorized fix or scope.
+
 When the Dual-Agent trigger applies, run R2 now, before Stage 8.
 
 ## Stage 8: Cleanup and Delivery
@@ -205,6 +202,7 @@ Before claiming completion:
 - Remove every recorded `[DEBUG-<short-tag>]` probe. Delete skill-created throwaway harnesses or move them to a clearly labeled debug location; preserve unrelated user work.
 - Run the project's full test suite, static checks, and necessary E2E entry points. Separately run/report tests from matching historical commits, or write “historical check: no hit.” Require `git diff --check` to pass.
 - Report actual commands, exit codes, pass/fail counts, and unverified coverage. Record the confirmed root cause in an authorized commit/PR description or bug archive.
+- Give the delivery report a visible ripple-effects section, whatever the risk level: one short line each for other modules, user behavior, system complexity, and long-term maintenance, stating the effect and its handling or “none found, because: …”. Shorten these lines when the report must be brief; do not drop them.
 - If rules mandate an archive or a defect-archive directory already exists, archive even without a linked issue, within authorized edit scope. Include symptom, root cause, fix, changed files, history, RED/GREEN, regression scope, and uncovered areas. Otherwise report “no archive directory.”
 
 Use only verification layers that exist for the project. Missing required verification or authorization remains open; do not invent completion.
