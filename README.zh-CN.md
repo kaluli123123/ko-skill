@@ -9,6 +9,7 @@
 | [`ko-bug`](skills/ko-bug/SKILL.md) | 证据优先的 Bug 诊断与修复协议：反馈循环 → 复现与最小化 → 可证伪假设 → 定向插桩 → 影响面/二三阶影响/历史核查 → 分析确认门 → RED/GREEN → 验证交付 |
 | [`ko-github`](skills/ko-github/SKILL.md) | 在开发较大功能前，查找并比较 GitHub 上可复用的项目、Starter、模板和库；基于证据决定直接使用、二次开发或从零开发 |
 | [`ko-github-issues`](skills/ko-github-issues/SKILL.md) | 从一个仓库 URL 出发，把一个可复现缺陷交付为一个经过验证的 GitHub Issue 和 PR，同时避开已认领工作并如实报告未完成门槛 |
+| [`ko-viral-formats`](skills/ko-viral-formats/SKILL.md) | 找低粉高播放视频，拆解拍法、写试拍脚本并复盘转化。[Skill 来源](https://x.com/i/status/2130059439503724777) |
 
 ## 安装
 
@@ -20,6 +21,7 @@
 npx skills add kaluli123123/ko-skill@ko-bug
 npx skills add kaluli123123/ko-skill@ko-github
 npx skills add kaluli123123/ko-skill@ko-github-issues
+npx skills add kaluli123123/ko-skill@ko-viral-formats
 ```
 
 准备开发较大功能、想避免重复造轮子时使用 `ko-github`。小型 Bug 修复、文案或 UI 微调、纯配置修改、简单的内部逻辑调整不需要使用它。
@@ -41,7 +43,7 @@ and follow it for the rest of this conversation.
 
 ## 评测（skill-up）
 
-每个 skill 自带 `evals/`，用 [skill-up](https://alibaba.github.io/skill-up/) 运行——它本身就不绑定具体引擎，同一套用例可以换不同 AI 后端跑：
+对于带有 `evals/` 目录的 skill，可用 [skill-up](https://alibaba.github.io/skill-up/) 在不同 AI 后端运行同一套用例：
 
 ```bash
 skill-up validate skills/ko-bug/evals/eval.yaml

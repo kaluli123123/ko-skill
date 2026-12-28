@@ -20,6 +20,11 @@
       "name": "ko-github-issues",
       "description": "Verified GitHub Issue-to-PR bug delivery with ownership and validation gates.",
       "source": "./skills/ko-github-issues"
+    },
+    {
+      "name": "ko-viral-formats",
+      "description": "Identify short-video outliers, adapt formats, plan pilots and measure activation.",
+      "source": "./skills/ko-viral-formats"
     }
   ]
 }
