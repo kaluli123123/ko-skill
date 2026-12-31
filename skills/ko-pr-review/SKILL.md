@@ -2,7 +2,7 @@
 name: ko-pr-review
 description: 'Code review for local changes and GitHub pull requests: staged, unstaged, untracked or unpushed changes, a selected commit or range, or a selected PR. 用户说“审查本地代码”“评审代码”“审一下改动”“评审 commit”“评审 PR”“安全评审”时使用；可指定“轻/中/重”模式，不指定则按重要程度自动选。Without a selected PR it reviews local changes and writes nothing to GitHub. Also runs an explicitly requested blind historical PR replay. Replaces the former local-review skill.'
 metadata:
-  version: 3.28.0
+  version: 3.28.1
 ---
 
 # Code Review
@@ -13,12 +13,14 @@ Review the code the user has actually changed and decide whether it is correct, 
 
 This file is the whole procedure for a light review. Read it to the last line first; if the host cut the middle out, read the missing lines. The files below hold rules, not background: read each one in full when its condition is met (from `change-checks.md`, every matching section), and none before. Skipping a file whose condition is met leaves the review unfinished.
 
+**Set the level before opening any file whose condition names medium or heavy.** Run the level script (see “Review Level”), read its result, and decide; never open those files in the same step as the script or in an opening batch. If the level rises later, open them then.
+
 | When | Read |
 | --- | --- |
 | The target is a GitHub PR | `references/pull-request.md`, before resolving it |
 | Workspace mode with unpushed commits, no usable upstream, or nothing to review | `references/local-scope.md` |
 | An earlier round of this change exists | `references/re-review.md`, before inspecting |
-| The level is medium or heavy | `references/deep-review.md`, as soon as the level is known |
+| The level is medium or heavy | `references/deep-review.md`, right after the level is set |
 | A light security-only request | “Attack surface and hotspots” in `references/deep-review.md` |
 | The change has a PR, task, issue, spec or plan, or several commits; the request itself lists several requirements; a requirement looks missing or postponed; or part of the diff does not serve the request | `references/requirements.md`, in step 2 |
 | The diff matches a kind listed in step 3 | the matching sections of `references/change-checks.md` |
