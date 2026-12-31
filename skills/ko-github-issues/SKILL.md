@@ -30,11 +30,17 @@ Match the user's language for status. Follow repository language requirements fo
 
 ### 1. Verify access and rules
 
-State repository, count, Issue-to-PR mapping, scope, and unavailable-Issue policy.
+State repository, count, Issue-to-PR mapping, scope, and unavailable-Issue policy. In ledger-only mode, read the rules covering the designated ledger, then go straight to step 7.
 
 ```bash
 gh auth status
 gh repo view OWNER/REPO --json nameWithOwner,defaultBranchRef,url,viewerPermission
+git remote -v
+```
+
+If no remote is `OWNER/REPO`, the current directory is a different project: run `gh repo clone OWNER/REPO` into a separate directory and work there. Then:
+
+```bash
 git status --short --branch
 rg --files --hidden -g '!.git/**' -g 'AGENTS.md' -g 'CLAUDE.md' -g '.claude/rules/**/*.md' \
   -g 'CONTRIBUTING*' -g 'README*' -g '.github/ISSUE_TEMPLATE/**' \
@@ -51,8 +57,11 @@ gh issue list -R OWNER/REPO --state open --limit 100 \
   --json number,title,body,labels,assignees,author,comments,updatedAt,url
 gh pr list -R OWNER/REPO --state open --limit 100 \
   --json number,title,body,headRefName,author,files,url
-gh api --paginate 'repos/OWNER/REPO/issues?state=open&per_page=100'
+gh api --paginate 'repos/OWNER/REPO/issues?state=open&per_page=100' \
+  --jq '.[] | select(.pull_request | not) | {number, title, assignees: [.assignees[].login], html_url}'
 ```
+
+The REST `issues` endpoint also returns pull requests; the filter removes them.
 
 The 100-row lists are previews. Exhaust relevant Issue and PR pagination before claiming complete coverage. Paginate candidate comments, linked-PR evidence, and any nested GraphQL comments or threads independently; outer pagination does not exhaust nested connections.
 
@@ -101,10 +110,10 @@ git status --short --branch
 git diff --name-only
 git diff --check
 git rev-parse HEAD
-git rev-parse origin/DEFAULT_BRANCH
+git ls-remote https://github.com/OWNER/REPO.git refs/heads/DEFAULT_BRANCH
 ```
 
-Substitute the verified remote/default branch. Stage only task-owned changes; use a concise imperative commit subject. On upstream `403`, use the user's existing fork or `gh repo fork` within authorization. Never overwrite unrelated branches, force-push upstream, or rewrite existing branches.
+Substitute the verified upstream repository and default branch; `ls-remote` reads the live SHA, while `origin/…` is only the last fetched one. Stage only task-owned changes; use a concise imperative commit subject. On upstream `403`, use the user's existing fork or `gh repo fork` within authorization. Never overwrite unrelated branches, force-push upstream, or rewrite existing branches.
 
 Open the PR with `gh pr create`. Include Summary, root cause, changed behavior, Test plan, Issue reference, and incomplete gates. Distinguish Draft/Ready, review, CI, and merge states.
 

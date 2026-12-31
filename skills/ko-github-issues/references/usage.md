@@ -74,13 +74,13 @@ That request should not activate `ko-github-issues`; use ordinary read-only GitH
 
 ## Required Evidence
 
-Before publication, the workflow must retain:
+Before publishing an Issue, the workflow must retain items 1–4; before opening the PR, all five:
 
 1. The exact tested revision and environment.
 2. A minimal reproduction or failing regression test.
 3. Expected and actual behavior.
 4. Duplicate, assignee, claim-comment, and linked-PR checks.
-5. Focused test results and clearly separated incomplete gates.
+5. Focused test results after the fix, and clearly separated incomplete gates.
 
 ## Expected Completion Report
 
