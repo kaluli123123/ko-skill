@@ -1,7 +1,11 @@
 # Independent review panel
 
-Read this at the heavy review level. The level is defined under “Review Level” in SKILL.md, the panel size in step 5.
+Read this at the heavy review level. The level is defined under “Review Level” in SKILL.md.
 
+- At the heavy level this skill explicitly asks for sub-agents: start them without asking the user again, whatever the primary has already found. A confirmed blocker settles the verdict, not the review.
+- Report a heavy verdict, `BLOCK` included, only after the review record passes `scripts/check_review_record.py`. The record names each reviewer by the id the host returned when it started, or carries the `host-cannot-dispatch` fallback below. If neither exists, the review is not finished: dispatch now instead of reporting that no independent review ran.
+- Size: **quick** = 2 reviewers (default when triggered); **full** = 6 reviewers only when the user asks for a full review (“完整评审”, “full review”). Never more than six, never fan out to every available agent, never fewer than the panel size.
+- Use whatever separate context the host offers: a subagent, a spawned agent, or a fresh non-interactive run of the same command-line tool. Only if none exists, or dispatch fails twice, use the `host-cannot-dispatch` fallback below; token or money cost is never a reason for it.
 - `host-cannot-dispatch` fallback, only when the host offers no separate context or dispatch fails twice: do each quick-panel reviewer's angles yourself as two separate passes over the diff, record `panel: none` with `no_panel_reason: host-cannot-dispatch`, and say in the report that no independent review took place. A consolidated recheck done this way is not submitted as `Approve`.
 - Every reviewer reads the whole change at the same fixed revision and may report anything; angle ownership sets depth, not scope. The six angles and their owners:
 

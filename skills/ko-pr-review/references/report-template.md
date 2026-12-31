@@ -1,6 +1,6 @@
 # Report template
 
-Read this when writing a medium or heavy report. A light report uses the short list under “Output Shape” in SKILL.md. Omit a section only when its trigger did not apply.
+Read this when writing a medium or heavy report. A light report uses the short list under “Output” in SKILL.md. Omit a section only when its trigger did not apply.
 
 ```text
 代码评审：PASS / BLOCK / UNVERIFIED — 可 Approve / 不通过 / 代码证据不足

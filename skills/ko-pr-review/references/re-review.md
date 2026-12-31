@@ -1,6 +1,14 @@
 # Round 2 and later
 
-Read this when an earlier review round of the same change exists. The round definition, stable key, and seven-round cap are in SKILL.md under “Review Round Limit”.
+Read this when an earlier review round of the same change exists.
+
+## Rounds and the change key
+
+- A round is one complete assessment of the same logical change after a distinct fix attempt. The first is `1/7`; extra inspection, tests, or independent opinions on the same artifact stay in that round.
+- Before declaring `1/7`, search available task and review records for the change key and for unresolved cycles under the container key. A match keeps its counter across commits, force-pushes, new tasks, handoffs, and renamed findings; if its count cannot be recovered, require human confirmation instead of resetting it.
+- The counter increments only after a new fix attempt. Round 7 is the last: unless it is `PASS`, label the outcome `HUMAN_CONFIRMATION_REQUIRED` and stop. No review may be numbered `8/7`.
+
+## Reviewing a later round
 
 - On round 7, `PASS` completes the review. On `BLOCK` or `UNVERIFIED`, stop the automated review-fix loop, label the outcome `HUMAN_CONFIRMATION_REQUIRED`, and summarize unresolved findings, attempted remedies, evidence gaps, and the concrete decision needed.
 - Before the sweep, classify the new fix commits against the original intent. A fix commit that touches units outside the original intent extends the drift finding; the recommendation is to revert or split, and the drifted units get no new fix requests in this cycle.
@@ -28,4 +36,4 @@ Read this when an earlier review round of the same change exists. The round defi
 
 **Cause:** Earlier rounds stopped at the first confirmed instance of a defect class, or the re-review checked only the fix.
 
-**Action:** Follow “Round 2 and later” in step 3: label the finding `missed-earlier`, rerun every hotspot sweep and the class's sibling sweep across the whole scope, and report every confirmed sibling in this round. A `pre-existing` finding records its origin only.
+**Action:** Follow “Reviewing a later round”: label the finding `missed-earlier`, rerun every hotspot sweep and the class's sibling sweep across the whole scope, and report every confirmed sibling in this round. A `pre-existing` finding records its origin only.

@@ -7,13 +7,15 @@ import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LIMIT = 36_000
+LIMIT = 36_000  # any reference
+CORE = 20_000  # SKILL.md is loaded in full by every review
 
 
 class SkillSize(unittest.TestCase):
     def test_every_file_fits_one_read(self):
         for path in [ROOT / 'SKILL.md', *(ROOT / 'references').glob('*.md')]:
-            self.assertLessEqual(path.stat().st_size, LIMIT, f'{path.name}: move conditional rules to references/')
+            self.assertLessEqual(path.stat().st_size, LIMIT, f'{path.name}: split it')
+        self.assertLessEqual((ROOT / 'SKILL.md').stat().st_size, CORE, 'SKILL.md: move conditional rules to references/')
 
     def test_references_exist_and_are_reachable(self):
         named = set(re.findall(r'`references/([\w-]+\.md)`', (ROOT / 'SKILL.md').read_text()))

@@ -6,7 +6,7 @@ For a security-only request (“安全评审”, “只看安全”), keep the t
 
 ## Classes
 
-Reached from the “Inputs and trust boundaries” row of the hotspot sweep whenever step 2 lists a non-empty **attack surface** for a `required` unit. Check every class below against every attack-surface item it can reach; group items that one guard settles.
+Reached from the “Inputs and trust boundaries” row of the hotspot sweep whenever step 2 (`references/deep-review.md`) lists a non-empty **attack surface** for a `required` unit. Check every class below against every attack-surface item it can reach; group items that one guard settles.
 
 | Class | Every reachable item keeps |
 | --- | --- |
@@ -29,7 +29,7 @@ Reached from the “Inputs and trust boundaries” row of the hotspot sweep when
 
 Start from the repository's own protection for the same job (its permission annotation, sanitizer, signed-URL helper, tenant filter). New code that does without it is a lead; name the place that does it right.
 
-A security finding states its **attack path**: who the attacker is and what they already hold, the input they control, the line where the guard is missing, and what they gain. If one link is unproven, name it, and report by the rules for unconfirmed findings in step 6. A suspicious pattern with no attacker input behind it is not a finding.
+A security finding states its **attack path**: who the attacker is and what they already hold, the input they control, the line where the guard is missing, and what they gain. If one link is unproven, name it, and report by the rules for unconfirmed findings in `references/findings.md`. A suspicious pattern with no attacker input behind it is not a finding.
 
 These are not findings by themselves:
 

@@ -6,3 +6,5 @@ hotspot-sweep.md
 恢复
 --has
 注销|account\.js
+--loaded-if-exists
+deep-review.md
