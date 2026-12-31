@@ -6,7 +6,7 @@ Read this whole file before starting R1 or R2. `SKILL.md` defines when each chec
 
 Use one Codex and one Claude reviewer, both at reasoning effort `medium`. Each runs in its own process and cannot see the other's output during a round. Run these from any host, with the brief on stdin and the repository as the working directory:
 
-- **Codex:** `codex exec -m <slug> -c model_reasoning_effort=medium -s read-only - < brief.md`. Take the slug from `codex debug models`: ends in `-sol`, `visibility: list`, lowest `priority` number. Add `--skip-git-repo-check` outside a Git repository.
+- **Codex:** `codex exec -m <slug> -c model_reasoning_effort=medium -s read-only - < brief.md`. Take the slug from `codex debug models`: ends in `-sol`, `visibility: list`, lowest `priority` number; if no slug matches, omit `-m` and record the default model Codex reports. Add `--skip-git-repo-check` outside a Git repository.
 - **Claude:** use the first route that works:
   1. `claude -p --model opus --effort medium --tools "Read,Grep,Glob" --no-session-persistence < brief.md` (`claude auth status` must show `loggedIn: true`);
   2. `omp -p --model anthropic/<newest claude-opus ID from "omp models"> --thinking medium --no-session --tools=read,grep,glob < brief.md`;
@@ -24,7 +24,7 @@ Reviewers only read. They make no edits, Git writes, or production instrumentati
 
 ## Briefs
 
-Every brief contains only: the redacted symptom inventory, the reproduction/loop command and its output, the repository path, and the review questions. Never include credentials, cookies, user data, or signed URLs: reviewers are external services. Follow the repository's privacy rules.
+Every brief starts from: the redacted symptom inventory, the reproduction/loop command and its output, the repository path, and the review questions. Add only what the R1 challenge or R2 section below names. Never include credentials, cookies, user data, or signed URLs: reviewers are external services. Follow the repository's privacy rules.
 
 Never include the main agent's reasoning, confidence, hypothesis ranking, or preferred option, and never ask reviewers to pick between named options.
 

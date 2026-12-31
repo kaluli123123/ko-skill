@@ -121,9 +121,7 @@ Assign temporary logs a unique `[DEBUG-<short-tag>]` per round, record markers f
 
 Use only evidence channels relevant to a prediction; do not force logs or SQL into every bug. For each proposed probe, record the hypothesis, discovered source, exact command or capture action, bounded scope, predicted observation, and execution/result status.
 
-- **Logs/traces:** discover configured sinks, paths, event names, and available correlation fields first. Filter by the incident time window and known request/session identifier, retaining relevant lines around the failure. Do not invent a log path or treat missing logging as proof that an operation never ran.
-- **Data/SQL:** apply only when persistence or data consistency is on the causal path. Inspect the actual schema, dialect, and access constraints before writing queries; use known identifiers and parameters, explicit columns, and bounded time/key ranges and row limits. Check expected invariants or compare relevant records, not arbitrary table samples. Prefer a local snapshot or approved read-only connection; even a read-only production query needs authorization and a bounded cost. No writes, locking reads, mutating functions, or expensive query-plan execution as diagnostic shortcuts.
-- **Unknown sources:** when logs, schema, or access are unavailable, state exactly what is missing and provide a discovery/capture step. Label any placeholder query as a non-executable template; never present fabricated identifiers as runnable SQL. A proposed probe remains pending until its output is observed.
+Before proposing a log, trace, or database probe, or when a source you need is unavailable, read `references/evidence-plan.md`. Always: never invent a log path, schema, or identifier; a production query needs authorization even when read-only; a probe stays pending until its output is observed.
 
 Complete only with a specific source/config/data/protocol location and an evidenced causal chain explaining the symptom. Re-rank or request evidence if uncertain; apply the global stop condition if localization remains impossible. Never promote the leading hypothesis to fact without proof.
 
@@ -142,7 +140,7 @@ Before analysis confirmation:
   - **Long-term maintenance:** what future changes must remember, test and operational burden, and cleanup or migration debt.
 
   Write each material effect as `change → second-order → third-order`, with evidence or an explicit `hypothesis` label, likelihood/severity, and handling: avoid, test, monitor, or accept with a reason. Stop a chain when the next step has no plausible mechanism; do not invent effects to fill it. Add verifiable effects to the regression rows; material ones raise the repair risk and may change the chosen option. Report effects outside the confirmed root cause instead of expanding the fix; apply the global stop conditions if they require wider work.
-- **Incident priority:** use the repository's P0–P3 rubric if present. Otherwise use provisional defaults: P0 = ongoing widespread outage, irreversible data loss, or active severe security exposure; P1 = a core flow blocked for a significant group without a viable workaround; P2 = limited degradation with a viable workaround; P3 = minor impact with core flows intact. Give impact, reach, frequency, workaround, and confidence as evidence. Unknown impact means “unassessed” or an explicitly conditional rating, not an invented P-level. Assess urgent incidents at intake; refine with evidence instead of waiting until this stage.
+- **Incident priority:** use the repository's P0–P3 rubric if present. Otherwise mark a P-level as provisional. Give impact, reach, frequency, workaround, and confidence as evidence. Unknown impact means “unassessed” or an explicitly conditional rating, not an invented P-level. Assess urgent incidents at intake; refine with evidence instead of waiting until this stage.
 - **Remaining investigation:** reference the pending/blocked probes from Stage 5's evidence plan, or “none.”
 
 For GitHub history or issue lookup, use `gh`, quote API URLs in shells, and exhaust pagination—including nested GraphQL comments/threads—before claiming complete coverage. A 100-row list is a preview. Lookup does not authorize publication.
@@ -151,7 +149,7 @@ For GitHub history or issue lookup, use `gh`, quote API URLs in shells, and exha
 
 Two checkpoints: **R1 root-cause review** (after Stage 5b, before the Analysis Confirmation Gate) and **R2 final-fix review** (after Stage 7 GREEN, before Stage 8).
 
-Run when repair risk (Stage 5b) is medium or higher—public interface, persistence, protocol, concurrency, migration, security, payments—or when a fix attempt has already failed once. Skip for low-risk single-point fixes and state “dual review: not triggered, risk low”. A user may still request it explicitly.
+Run when repair risk (Stage 5b) is medium or higher—public interface, persistence, protocol, concurrency, migration, security, payments—or when a fix attempt has already failed once. In that last case R1's usual slot has passed: run it after relocalizing and before the second fix, then R2 after GREEN. Skip for low-risk single-point fixes and state “dual review: not triggered, risk low”. A user may still request it explicitly.
 
 When triggered, read `references/dual-review.md` in full before launching anything and follow it. It defines the launch commands per host, blind briefs, two-step R1, R2 questions, adjudication, and result format. Reviewers only read; the main agent executes their checks. If the file or both reviewers are unavailable, mark the review `blocked`; never simulate it in the main context. Open R2 items block Stage 8 completion.
 
@@ -198,23 +196,21 @@ When the Dual-Agent trigger applies, run R2 now, before Stage 8.
 Before claiming completion:
 
 - Verify the original loop and regression test pass; disclose missing-seam limitations.
-- If triggered, confirm R2 dual-agent review finished with no open Red falsifier, and include its result in the delivery report.
+- State the dual-agent review in the delivery report: “not triggered, risk low”, or, if triggered, the R2 result after confirming it finished with no open Red falsifier.
 - Remove every recorded `[DEBUG-<short-tag>]` probe. Delete skill-created throwaway harnesses or move them to a clearly labeled debug location; preserve unrelated user work.
-- Run the project's full test suite, static checks, and necessary E2E entry points. Separately run/report tests from matching historical commits, or write “historical check: no hit.” Require `git diff --check` to pass.
+- Run the project's full test suite, static checks, and necessary E2E entry points. Separately run/report tests from matching historical commits, or write “historical check: no hit”, “source unavailable”, or “not run”, whichever is true. Require `git diff --check` to pass.
 - Report actual commands, exit codes, pass/fail counts, and unverified coverage. Record the confirmed root cause in an authorized commit/PR description or bug archive.
 - Give the delivery report a visible ripple-effects section, whatever the risk level: one short line each for other modules, user behavior, system complexity, and long-term maintenance, stating the effect and its handling or “none found, because: …”. Shorten these lines when the report must be brief; do not drop them.
-- If rules mandate an archive or a defect-archive directory already exists, archive even without a linked issue, within authorized edit scope. Include symptom, root cause, fix, changed files, history, RED/GREEN, regression scope, and uncovered areas. Otherwise report “no archive directory.”
+- If rules mandate an archive or a defect-archive directory already exists, archive even without a linked issue, within authorized edit scope. Include symptom, root cause, fix, changed files, history, RED/GREEN, regression scope, and uncovered areas. Report “no archive directory” only when none exists and no rule requires one; report `blocked` when archiving is required but not authorized.
 
 Use only verification layers that exist for the project. Missing required verification or authorization remains open; do not invent completion.
 
-Commit, issue writeback, merge into `ORIG_BRANCH`, worktree deletion, and push each require explicit authorization covering that action. Reuse existing authorization without asking twice; follow the repository's closeout flow. For GitHub writes, use `gh` and English publication text unless explicitly directed otherwise. A requested issue-only or other limited delivery does not authorize later publication steps. A permission-blocked requested PR is partial delivery. Never merge without explicit authorization.
+Commit, issue writeback, merge into `ORIG_BRANCH`, worktree deletion, and push are separate actions under “Permission is separate from evidence”: authorization for one, such as an issue-only delivery, does not cover the next. Follow the repository's closeout flow. For GitHub writes, use `gh` and English publication text unless explicitly directed otherwise. A permission-blocked requested PR is partial delivery.
 
 If no Git writes occurred, state “no Git write operations were performed.”
 
-## Scope Examples
-
-Use for failing tests, crashes, wrong results, flaky endpoints, and performance regressions requiring evidence, minimal reproduction, root-cause repair, and historical/E2E verification—including reports in Chinese or Japanese.
+## Limited Requests
 
 For log-reading or review-only requests, use only the authorized read-only subset of Stages 0–5; do not execute, edit, or enter Stage 6 without appropriate authorization.
 
-Do not use for new features, UX polish, tuning correct behavior, architectural migrations, or independent multi-component rework. Use a planning flow for work needing a pre-approved task list. A verified fix needing only commit/issue closeout belongs to the repository's existing closeout flow.
+A verified fix needing only commit/issue closeout belongs to the repository's existing closeout flow.
