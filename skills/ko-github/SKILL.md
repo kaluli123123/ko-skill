@@ -70,7 +70,7 @@ Inspect files and existing evidence before proposing execution. Preserve dirty-t
 
 Use `gh` for GitHub operations and quote API URLs in shell commands. Exhaust pagination before claiming complete coverage, including nested GraphQL comments and threads. A 100-row list is a preview. State sampling and access limits.
 
-This skill remains advisory unless additional work is explicitly authorized. Keep read-only, ledger-only, issue-only, and full-delivery scopes distinct: none authorizes later publication steps outside its requested mode. Authorized GitHub publication must be in English. A permission-blocked PR is partial delivery, not completed delivery.
+This skill remains advisory unless additional work is explicitly authorized. Authorized GitHub publication must be in English.
 
 Do not read, print, summarize, or expose secrets: `.env*`, private keys/certificates, `credentials.json`, `secrets.*`, token/private configuration files, production dumps, or auth/session stores. Report only the existence of detected sensitive files and recommend secure handling. Exclude likely secrets, dependencies, build outputs, and VCS metadata from discovery.
 
@@ -138,7 +138,7 @@ For external references, record relevance, visible maintenance/update signals, a
 
 Never invent repositories, stars, downloads, dates, benchmarks, prices, quotas, vulnerabilities, production use, or ecosystem norms. Do not call a project active, secure, production-ready, or better without supporting evidence; popularity alone establishes none of these.
 
-Use exact dates for updates, releases, maintenance, and recent guidance. Verify “current,” “latest,” or “maintained” through browsing or local Git metadata. Treat stars, downloads, release dates, and last commits as time-sensitive; attach an observed date or “visible at time of review.” If a comparable's current stack differs from an older characterization, report the difference.
+Use exact dates for updates, releases, maintenance, and recent guidance. Verify “current,” “latest,” or “maintained” through browsing or local Git metadata. Treat stars, downloads, release dates, and last commits as time-sensitive; attach the exact observed date. If a comparable's current stack differs from an older characterization, report the difference.
 
 Before recommending reuse, inspect the relevant license and compatibility with the intended distribution, modification, commercial use, and dependency model. Record material obligations or unresolved restrictions. Public visibility does not establish reuse permission; missing or unclear licensing makes the recommendation conditional.
 
