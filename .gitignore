@@ -3,3 +3,6 @@
 # 本地 skill-up 配置（可能含私有网关地址）
 .skill-up.yaml
 .DS_Store
+
+__pycache__/
+*.pyc

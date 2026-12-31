@@ -17,6 +17,11 @@
       "source": "./skills/ko-github"
     },
     {
+      "name": "ko-nng-ux",
+      "description": "Nielsen Norman Group (NN/g) evidence-based UX research, usability heuristics, IA, interaction, content, accessibility, and AI UX guardrails.",
+      "source": "./skills/ko-nng-ux"
+    },
+    {
       "name": "ko-github-issues",
       "description": "Verified GitHub Issue-to-PR bug delivery with ownership and validation gates.",
       "source": "./skills/ko-github-issues"

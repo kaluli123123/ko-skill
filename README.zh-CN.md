@@ -8,6 +8,7 @@
 |-------|------|
 | [`ko-bug`](skills/ko-bug/SKILL.md) | 证据优先的 Bug 诊断与修复协议：反馈循环 → 复现与最小化 → 可证伪假设 → 定向插桩 → 影响面/二三阶影响/历史核查 → 分析确认门 → RED/GREEN → 验证交付 |
 | [`ko-github`](skills/ko-github/SKILL.md) | 在开发较大功能前，查找并比较 GitHub 上可复用的项目、Starter、模板和库；基于证据决定直接使用、二次开发或从零开发 |
+| [`ko-nng-ux`](skills/ko-nng-ux/SKILL.md) | 尼尔森诺曼集团（NN/g）循证用户体验全科协议：研究选法、十大启发式评审、信息架构与导航、交互与表单、眼动与写作、无障碍、UX 成熟度与 AI 交互护栏 |
 | [`ko-github-issues`](skills/ko-github-issues/SKILL.md) | 从一个仓库 URL 出发，把一个可复现缺陷交付为一个经过验证的 GitHub Issue 和 PR，同时避开已认领工作并如实报告未完成门槛 |
 | [`ko-viral-formats`](skills/ko-viral-formats/SKILL.md) | 找低粉高播放视频，拆解拍法、写试拍脚本并复盘转化。[Skill 来源](https://x.com/i/status/2130059439503724777) |
 | [`ko-pr-review`](skills/ko-pr-review/SKILL.md) | 证据优先的本地改动、提交与 GitHub PR 代码评审协议：按风险自动分级（轻/中/重）、静态线索排查、范围漂移检测与结构化评审记录 |
@@ -21,6 +22,7 @@
 ```bash
 npx skills add kaluli123123/ko-skill@ko-bug
 npx skills add kaluli123123/ko-skill@ko-github
+npx skills add kaluli123123/ko-skill@ko-nng-ux
 npx skills add kaluli123123/ko-skill@ko-github-issues
 npx skills add kaluli123123/ko-skill@ko-viral-formats
 npx skills add kaluli123123/ko-skill@ko-pr-review
