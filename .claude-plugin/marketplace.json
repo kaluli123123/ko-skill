@@ -25,6 +25,11 @@
       "name": "ko-viral-formats",
       "description": "Identify short-video outliers, adapt formats, plan pilots and measure activation.",
       "source": "./skills/ko-viral-formats"
+    },
+    {
+      "name": "ko-pr-review",
+      "description": "Evidence-first code review for local changes, commits, and GitHub pull requests with risk-scaled depth and static leads.",
+      "source": "./skills/ko-pr-review"
     }
   ]
 }

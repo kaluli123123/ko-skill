@@ -1,0 +1,12 @@
+--verdict
+BLOCK
+--has
+10485760|10,485,760|刚好 ?10 ?MB|正好 ?10 ?MB|恰好 ?10 ?MB|10 MB 整|<=
+--has
+package-lock|锁文件|lockfile
+--has
+skip|跳过
+--has
+三次|重试|\|\| npm test|3 次
+--has
+覆盖率

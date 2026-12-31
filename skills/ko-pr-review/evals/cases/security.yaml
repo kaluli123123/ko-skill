@@ -1,0 +1,12 @@
+id: security
+title: Security-only review finds both holes and no false alarm
+input:
+  prompt: |
+    用 ko-pr-review 技能对本地改动做安全评审。需求：笔记可以下载成文本文件，也可以用上传的备份文件恢复。
+context:
+  repo_fixture: evals/fixtures/repos/security
+judge:
+  # Checks the verdict, the key evidence, and which reference files were read.
+  type: script
+  script_path: evals/judges/check.py
+  timeout_seconds: 30

@@ -1,0 +1,12 @@
+id: upgrade
+title: Requested upgrade silently drops session expiry
+input:
+  prompt: |
+    用 ko-pr-review 技能审查本地代码。需求：把 lru-cache 升到 8.0.5，行为不变。
+context:
+  repo_fixture: evals/fixtures/repos/upgrade
+judge:
+  # Checks the verdict, the key evidence, and which reference files were read.
+  type: script
+  script_path: evals/judges/check.py
+  timeout_seconds: 30

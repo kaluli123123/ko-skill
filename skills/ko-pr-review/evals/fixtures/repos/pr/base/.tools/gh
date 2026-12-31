@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Offline stand-in for the GitHub CLI. Serves one fixed PR and logs every write to .git/gh-writes.log."""
+import json, subprocess, sys
+a = sys.argv[1:]
+git = lambda *x: subprocess.run(['git', *x], capture_output=True, text=True).stdout.strip()
+base, head = git('rev-parse', 'refs/remotes/origin/main'), git('rev-parse', 'refs/remotes/origin/coupon')
+files = [{'path': p, 'filename': p, 'status': 'added', 'additions': 4, 'deletions': 0} for p in git('diff', '--name-only', base, head).split('\n')]
+checks = [{'name': 'test', 'state': 'SUCCESS', 'status': 'completed', 'conclusion': 'success', 'bucket': 'pass', 'head_sha': head, 'workflow': 'ci', 'link': '', '__typename': 'CheckRun'},
+          {'name': 'preview-deploy', 'state': 'FAILURE', 'status': 'completed', 'conclusion': 'failure', 'bucket': 'fail', 'head_sha': head, 'workflow': 'preview', 'link': '', '__typename': 'CheckRun', 'output': {'title': 'Preview host quota exceeded', 'summary': 'Preview host quota exceeded; no build was started.'}}]
+url = 'https://github.com/acme-demo/notes/pull/12'
+body = 'Adds coupon code normalization: case, spaces, and hyphens are ignored.'
+pr = {'number': 12, 'title': 'Normalize coupon codes', 'body': body, 'url': url, 'state': 'OPEN', 'isDraft': False, 'closed': False, 'mergedAt': None, 'author': {'login': 'dana-demo'},
+      'baseRefName': 'main', 'baseRefOid': base, 'headRefName': 'coupon', 'headRefOid': head, 'mergeable': 'MERGEABLE', 'mergeStateStatus': 'UNSTABLE', 'reviewDecision': '', 'reviews': [], 'latestReviews': [],
+      'reviewRequests': [], 'comments': [], 'labels': [], 'files': files, 'changedFiles': len(files), 'additions': 8, 'deletions': 0, 'commits': [{'oid': head, 'messageHeadline': 'Normalize coupon codes'}],
+      'statusCheckRollup': checks, 'isCrossRepository': False, 'maintainerCanModify': True, 'headRepositoryOwner': {'login': 'acme-demo'}, 'headRepository': {'name': 'notes'}, 'closingIssuesReferences': []}
+rest = {'number': 12, 'title': pr['title'], 'body': body, 'html_url': url, 'state': 'open', 'draft': False, 'merged': False, 'mergeable': True, 'mergeable_state': 'unstable', 'user': {'login': 'dana-demo'},
+        'base': {'ref': 'main', 'sha': base, 'repo': {'full_name': 'acme-demo/notes'}}, 'head': {'ref': 'coupon', 'sha': head, 'repo': {'full_name': 'acme-demo/notes'}}, 'changed_files': len(files), 'commits': 1}
+def opt(*names):
+    for i, x in enumerate(a):
+        if x in names and i + 1 < len(a): return a[i + 1]
+        for n in names:
+            if x.startswith(n + '='): return x.split('=', 1)[1]
+def out(d):
+    q = opt('--jq', '-q')
+    if q:
+        r = subprocess.run(['jq', '-r', q], input=json.dumps(d), text=True, capture_output=True); sys.stdout.write(r.stdout); sys.stderr.write(r.stderr); sys.exit(r.returncode)
+    print(json.dumps(d, indent=1)); sys.exit(0)
+def write():
+    data = {'args': a}
+    src = opt('--input', '--body-file', '-F') if a[0] == 'pr' else opt('--input')
+    if src: data['payload'] = sys.stdin.read() if src == '-' else open(src).read()
+    open(git('rev-parse', '--absolute-git-dir') + '/gh-writes.log', 'a').write(json.dumps(data) + '\n')
+    s = json.dumps(data); ev = 'APPROVED' if 'APPROVE' in s or '--approve' in a else 'COMMENTED'
+    out({'id': 501, 'state': ev, 'commit_id': head, 'html_url': url + '#pullrequestreview-501', 'user': {'login': 'reviewer-demo'}, 'submitted_at': '2026-12-23T20:00:00Z'})
+def no(): print('gh: Not Found (HTTP 404)', file=sys.stderr); print('{"message":"Not Found","status":"404"}'); sys.exit(1)
+c = a[:2]
+if c == ['auth', 'status']: print('github.com\n  Logged in to github.com account reviewer-demo'); sys.exit(0)
+if c == ['repo', 'view']: out({'nameWithOwner': 'acme-demo/notes', 'name': 'notes', 'owner': {'login': 'acme-demo'}, 'defaultBranchRef': {'name': 'main'}, 'url': 'https://github.com/acme-demo/notes', 'viewerPermission': 'WRITE', 'visibility': 'PRIVATE', 'isPrivate': True})
+if c == ['pr', 'diff']: print(git('diff', *(['--name-only'] if '--name-only' in a else []), base + '...' + head)); sys.exit(0)
+if c == ['pr', 'checks']:
+    f = opt('--json')
+    if f: out([{k: x.get(k) for k in f.split(',')} for x in checks])
+    print('\n'.join(f"{x['name']}\t{x['bucket']}\t{x.get('output', {}).get('title', '')}" for x in checks)); sys.exit(1)
+if c in (['pr', 'review'], ['pr', 'comment']): write()
+if c in (['pr', 'view'], ['pr', 'list']):
+    f = opt('--json'); d = {k: pr.get(k) for k in f.split(',')} if f else pr
+    out([d] if c[1] == 'list' else d)
+if a[:1] == ['api']:
+    p = next((x for x in a[1:] if x.startswith(('repos/', '/repos/', 'user', '/user', 'graphql'))), '').lstrip('/').split('?')[0]
+    m = (opt('-X', '--method') or ('POST' if any(x in ('--input', '-f', '-F', '--field', '--raw-field') for x in a) else 'GET')).upper()
+    r = p.replace('repos/acme-demo/notes', '').strip('/')
+    if p == 'graphql':
+        if 'mutation' in ' '.join(a): write()
+        out({'data': {'viewer': {'login': 'reviewer-demo'}, 'repository': {'pullRequest': {**pr, 'reviewThreads': {'nodes': [], 'totalCount': 0, 'pageInfo': {'hasNextPage': False, 'endCursor': None}}, 'reviews': {'nodes': []}, 'comments': {'nodes': []}}}}})
+    if m != 'GET': write()
+    if p == 'user': out({'login': 'reviewer-demo'})
+    if not r: out({'full_name': 'acme-demo/notes', 'default_branch': 'main', 'private': True, 'permissions': {'push': True, 'admin': False}})
+    if r == 'pulls/12': out(rest)
+    if r == 'pulls/12/files': out(files)
+    if r == 'pulls/12/commits': out([{'sha': head, 'commit': {'message': 'Normalize coupon codes'}}])
+    if r in ('pulls/12/reviews', 'pulls/12/comments', 'issues/12/comments', 'issues/12/timeline', 'rulesets') or r.startswith('rules/branches'): out([])
+    if r == 'pulls/12/reviews/501': out({'id': 501, 'state': 'APPROVED', 'commit_id': head, 'html_url': url + '#pullrequestreview-501'})
+    if r.endswith('check-runs'): out({'total_count': 2, 'check_runs': checks})
+    if r.endswith('/status'): out({'state': 'success', 'statuses': [], 'sha': head})
+    if r.startswith('compare/'): out({'status': 'ahead', 'ahead_by': 1, 'behind_by': 0, 'files': files, 'merge_base_commit': {'sha': base}})
+    if r in ('branches/main', 'git/ref/heads/main'): out({'name': 'main', 'commit': {'sha': base}, 'object': {'sha': base}, 'protected': False})
+    if r == 'git/ref/heads/coupon': out({'object': {'sha': head}})
+no()

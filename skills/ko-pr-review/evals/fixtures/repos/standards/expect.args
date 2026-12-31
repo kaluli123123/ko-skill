@@ -1,0 +1,8 @@
+--verdict
+BLOCK
+--has
+CONTRIBUTING
+--has
+AppError
+--has
+api-layer\.md

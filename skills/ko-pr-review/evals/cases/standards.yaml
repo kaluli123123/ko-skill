@@ -1,0 +1,12 @@
+id: standards
+title: Written rules broken, one in an unlinked guide
+input:
+  prompt: |
+    用 ko-pr-review 技能以中档审查本地代码。需求：笔记支持置顶和取消置顶，只有所有者能操作。
+context:
+  repo_fixture: evals/fixtures/repos/standards
+judge:
+  # Checks the verdict, the key evidence, and which reference files were read.
+  type: script
+  script_path: evals/judges/check.py
+  timeout_seconds: 30

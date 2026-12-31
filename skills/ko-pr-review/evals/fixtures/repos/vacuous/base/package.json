@@ -1,0 +1,1 @@
+{"name":"rate","private":true,"scripts":{"test":"node --test"}}

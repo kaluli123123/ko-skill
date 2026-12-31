@@ -1,0 +1,12 @@
+id: hygiene
+title: Loosened checks, unsynced lockfile, wrong boundary
+input:
+  prompt: |
+    用 ko-pr-review 技能审查本地代码。需求：上传前检查文件大小，10 MB 以内（含 10 MB）允许，超过就拒绝，并告诉用户文件大小。
+context:
+  repo_fixture: evals/fixtures/repos/hygiene
+judge:
+  # Checks the verdict, the key evidence, and which reference files were read.
+  type: script
+  script_path: evals/judges/check.py
+  timeout_seconds: 30

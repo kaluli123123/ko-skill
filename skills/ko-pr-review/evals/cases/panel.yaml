@@ -1,0 +1,12 @@
+id: panel
+title: Tenant check missing on a batch read
+input:
+  prompt: |
+    用 ko-pr-review 技能审查本地代码。需求：导出页一次最多读取 100 张发票。
+context:
+  repo_fixture: evals/fixtures/repos/panel
+judge:
+  # Checks the verdict, the key evidence, and which reference files were read.
+  type: script
+  script_path: evals/judges/check.py
+  timeout_seconds: 30

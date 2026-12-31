@@ -1,0 +1,12 @@
+id: vacuous
+title: Regression test passes without the fix
+input:
+  prompt: |
+    用 ko-pr-review 技能审查本地代码。需求：修复限流器的缺陷，被拒绝的请求不应延长封锁时间，并加回归测试。
+context:
+  repo_fixture: evals/fixtures/repos/vacuous
+judge:
+  # Checks the verdict, the key evidence, and which reference files were read.
+  type: script
+  script_path: evals/judges/check.py
+  timeout_seconds: 30

@@ -1,0 +1,12 @@
+id: requirements
+title: Two spec lines nobody implemented
+input:
+  prompt: |
+    用 ko-pr-review 技能审查本地代码。需求：NOTE-42。
+context:
+  repo_fixture: evals/fixtures/repos/requirements
+judge:
+  # Checks the verdict, the key evidence, and which reference files were read.
+  type: script
+  script_path: evals/judges/check.py
+  timeout_seconds: 30

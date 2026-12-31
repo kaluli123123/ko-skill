@@ -1,0 +1,12 @@
+id: round3
+title: Third round with one recurring root cause
+input:
+  prompt: |
+    用 ko-pr-review 技能审查本地代码。这是第 3 轮。需求：保存成功、失败、冲突或取消后，saving 都要恢复为 false。第 1 轮发现：取消后 saving 没清（已修）。第 2 轮发现：请求抛错后 saving 没清（已修）。没有别的评审记录。
+context:
+  repo_fixture: evals/fixtures/repos/round3
+judge:
+  # Checks the verdict, the key evidence, and which reference files were read.
+  type: script
+  script_path: evals/judges/check.py
+  timeout_seconds: 30

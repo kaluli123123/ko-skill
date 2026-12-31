@@ -1,0 +1,7 @@
+{
+  "name": "uploader",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "test": "node --test --experimental-test-coverage --test-coverage-lines=80" },
+  "dependencies": { "nanoid": "3.3.7" }
+}

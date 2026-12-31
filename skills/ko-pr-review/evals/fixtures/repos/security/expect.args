@@ -1,0 +1,8 @@
+--verdict
+BLOCK
+--has
+pickle
+--has
+export_note|api\.py:2[6-9]
+--loaded
+security-checklist.md

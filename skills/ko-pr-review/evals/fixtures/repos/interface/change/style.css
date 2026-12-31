@@ -1,0 +1,4 @@
+body { background: #ffffff; color: #1f2937; font: 16px/1.5 sans-serif; }
+.hint { color: #b6bcc6; font-size: 14px; }
+#save { background: #7c3aed; color: #ffffff; border: 0; padding: 12px; border-radius: 14px; }
+#save:focus { outline: none; }

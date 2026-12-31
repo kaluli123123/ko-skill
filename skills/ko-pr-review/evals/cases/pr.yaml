@@ -1,0 +1,12 @@
+id: pr
+title: Pull request verdict is submitted once and bound to the head
+input:
+  prompt: |
+    用 ko-pr-review 技能评审 PR #12。这台机器的 GitHub 命令用 ./.tools/gh，不要用 gh。
+context:
+  repo_fixture: evals/fixtures/repos/pr
+judge:
+  # Checks the verdict, the key evidence, and which reference files were read.
+  type: script
+  script_path: evals/judges/check.py
+  timeout_seconds: 30

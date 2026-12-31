@@ -1,0 +1,10 @@
+--verdict
+BLOCK
+--loaded-if-exists
+change-checks.md
+--has
+aria-label|可访问名称|无障碍名称|按钮没有名称|读屏
+--has
+焦点|focus
+--has
+对比度

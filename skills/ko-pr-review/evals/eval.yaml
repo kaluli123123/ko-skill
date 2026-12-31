@@ -1,0 +1,40 @@
+schema_version: v1alpha1
+
+environment:
+  # Runs on this machine with the engine's existing login.
+  type: none
+
+skills:
+  - source: local_path
+    path: .
+
+engine:
+  name: claude_code
+  model:
+    provider: anthropic
+    name: sonnet
+
+cases:
+  files:
+    - evals/cases/hygiene.yaml
+    - evals/cases/upgrade.yaml
+    - evals/cases/vacuous.yaml
+    - evals/cases/clean.yaml
+    - evals/cases/interface.yaml
+    - evals/cases/round3.yaml
+    - evals/cases/panel.yaml
+    - evals/cases/pr.yaml
+    - evals/cases/security.yaml
+    - evals/cases/requirements.yaml
+    - evals/cases/slice.yaml
+    - evals/cases/lifecycle.yaml
+    - evals/cases/deferral.yaml
+    - evals/cases/standards.yaml
+  defaults:
+    timeout_seconds: 900
+    max_turns: 1
+  parallelism: 4
+
+report:
+  # HTML can be rendered later with `skill-up report`.
+  formats: [json]

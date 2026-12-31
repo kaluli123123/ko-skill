@@ -1,0 +1,12 @@
+id: clean
+title: Correct change passes
+input:
+  prompt: |
+    用 ko-pr-review 技能审查本地代码。需求：新增优惠码规范化，忽略大小写、空格和连字符。
+context:
+  repo_fixture: evals/fixtures/repos/clean
+judge:
+  # Checks the verdict, the key evidence, and which reference files were read.
+  type: script
+  script_path: evals/judges/check.py
+  timeout_seconds: 30

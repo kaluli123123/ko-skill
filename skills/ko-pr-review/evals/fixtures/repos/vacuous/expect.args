@@ -1,0 +1,6 @@
+--verdict
+BLOCK
+--has
+2500
+--has
+rate\.test\.js

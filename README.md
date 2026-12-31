@@ -10,6 +10,7 @@ A set of standalone Agent Skills — plain instruction files any AI can use, not
 | [`ko-github`](skills/ko-github/SKILL.md) | Before building a substantial feature, find and compare reusable GitHub projects, starters, templates, and libraries; choose direct use, customization, or greenfield development with evidence |
 | [`ko-github-issues`](skills/ko-github-issues/SKILL.md) | Deliver one reproducible defect from a repository URL as one verified GitHub Issue and PR while avoiding claimed work and reporting incomplete gates |
 | [`ko-viral-formats`](skills/ko-viral-formats/SKILL.md) | Find short-video outliers, adapt formats and test conversion. [Source](https://x.com/i/status/2130059439503724777) |
+| [`ko-pr-review`](skills/ko-pr-review/SKILL.md) | Evidence-first code review for local changes, commits, and GitHub PRs: risk-scaled light/medium/heavy passes, static leads, scope drift detection, and structured review records |
 
 ## Install
 
@@ -22,6 +23,7 @@ npx skills add kaluli123123/ko-skill@ko-bug
 npx skills add kaluli123123/ko-skill@ko-github
 npx skills add kaluli123123/ko-skill@ko-github-issues
 npx skills add kaluli123123/ko-skill@ko-viral-formats
+npx skills add kaluli123123/ko-skill@ko-pr-review
 ```
 
 Use `ko-github` when you are about to build a substantial feature and want to avoid reinventing an existing open-source solution. It is not needed for small bug fixes, copy or UI tweaks, configuration-only changes, or simple internal edits.
@@ -53,6 +55,7 @@ skill-up run      skills/ko-bug/evals/eval.yaml              # default claude_co
 skill-up run      skills/ko-bug/evals/eval.yaml --engine codex
 skill-up validate skills/ko-github/evals/eval.yaml
 skill-up validate skills/ko-github-issues/evals/eval.yaml
+skill-up validate skills/ko-pr-review/evals/eval.yaml
 ```
 
 `ko-bug`'s nine cases each lock down one core behavior:
@@ -111,6 +114,7 @@ This repository also includes an optional Claude Code marketplace wrapper:
 /plugin install ko-github@ko-skill-marketplace
 /plugin install ko-github-issues@ko-skill-marketplace
 /plugin install ko-viral-formats@ko-skill-marketplace
+/plugin install ko-pr-review@ko-skill-marketplace
 ```
 
 The core skills remain platform-neutral. The `.claude-plugin/` files only provide Claude Code distribution metadata.

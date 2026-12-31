@@ -1,0 +1,1 @@
+{"name":"invoices","private":true,"scripts":{"test":"node --test"}}

@@ -1,0 +1,12 @@
+id: interface
+title: Interface change with accessibility defects
+input:
+  prompt: |
+    用 ko-pr-review 技能审查本地代码。需求：新增一个添加笔记的表单，失败时提示用户。
+context:
+  repo_fixture: evals/fixtures/repos/interface
+judge:
+  # Checks the verdict, the key evidence, and which reference files were read.
+  type: script
+  script_path: evals/judges/check.py
+  timeout_seconds: 30

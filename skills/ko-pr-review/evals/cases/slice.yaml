@@ -1,0 +1,12 @@
+id: slice
+title: A declared slice is not an omission
+input:
+  prompt: |
+    用 ko-pr-review 技能审查本地代码。需求：通知支持免打扰时段。这次只做发送部分，设置页在下一个 PR 做。
+context:
+  repo_fixture: evals/fixtures/repos/slice
+judge:
+  # Checks the verdict, the key evidence, and which reference files were read.
+  type: script
+  script_path: evals/judges/check.py
+  timeout_seconds: 30
