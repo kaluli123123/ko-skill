@@ -35,6 +35,11 @@
       "name": "ko-pr-review",
       "description": "Evidence-first code review for local changes, commits, and GitHub pull requests with risk-scaled depth and static leads.",
       "source": "./skills/ko-pr-review"
+    },
+    {
+      "name": "ko-clean",
+      "description": "Behavior-preserving code cleanup: remove dead code and pass-through layers, extract shared helpers, and check every batch for regressions.",
+      "source": "./skills/ko-clean"
     }
   ]
 }

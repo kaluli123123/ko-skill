@@ -12,6 +12,7 @@
 | [`ko-github-issues`](skills/ko-github-issues/SKILL.md) | 从一个仓库 URL 出发，把一个可复现缺陷交付为一个经过验证的 GitHub Issue 和 PR，同时避开已认领工作并如实报告未完成门槛 |
 | [`ko-viral-formats`](skills/ko-viral-formats/SKILL.md) | 找低粉高播放视频，拆解拍法、写试拍脚本并复盘转化。[Skill 来源](https://x.com/i/status/2130059439503724777) |
 | [`ko-pr-review`](skills/ko-pr-review/SKILL.md) | 证据优先的本地改动、提交与 GitHub PR 代码评审协议：按风险自动分级（轻/中/重）、静态线索排查、范围漂移检测与结构化评审记录 |
+| [`ko-clean`](skills/ko-clean/SKILL.md) | 不改变行为的代码清理：删无用代码和只转发的代理层、抽工具类、按需用设计模式；每批用脚本对账，越清越差就退回 |
 
 ## 安装
 
@@ -26,6 +27,7 @@ npx skills add kaluli123123/ko-skill@ko-nng-ux
 npx skills add kaluli123123/ko-skill@ko-github-issues
 npx skills add kaluli123123/ko-skill@ko-viral-formats
 npx skills add kaluli123123/ko-skill@ko-pr-review
+npx skills add kaluli123123/ko-skill@ko-clean
 ```
 
 准备开发较大功能、想避免重复造轮子时使用 `ko-github`。小型 Bug 修复、文案或 UI 微调、纯配置修改、简单的内部逻辑调整不需要使用它。

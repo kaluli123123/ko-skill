@@ -12,6 +12,7 @@ A set of standalone Agent Skills — plain instruction files any AI can use, not
 | [`ko-github-issues`](skills/ko-github-issues/SKILL.md) | Deliver one reproducible defect from a repository URL as one verified GitHub Issue and PR while avoiding claimed work and reporting incomplete gates |
 | [`ko-viral-formats`](skills/ko-viral-formats/SKILL.md) | Find short-video outliers, adapt formats and test conversion. [Source](https://x.com/i/status/2130059439503724777) |
 | [`ko-pr-review`](skills/ko-pr-review/SKILL.md) | Evidence-first code review for local changes, commits, and GitHub PRs: risk-scaled light/medium/heavy passes, static leads, scope drift detection, and structured review records |
+| [`ko-clean`](skills/ko-clean/SKILL.md) | Clean up code without changing behavior: remove dead code and pass-through layers, extract shared helpers, apply design patterns where they fit, and check every batch with a script, reverting any that make things worse |
 
 ## Install
 
@@ -26,6 +27,7 @@ npx skills add kaluli123123/ko-skill@ko-nng-ux
 npx skills add kaluli123123/ko-skill@ko-github-issues
 npx skills add kaluli123123/ko-skill@ko-viral-formats
 npx skills add kaluli123123/ko-skill@ko-pr-review
+npx skills add kaluli123123/ko-skill@ko-clean
 ```
 
 Use `ko-github` when you are about to build a substantial feature and want to avoid reinventing an existing open-source solution. It is not needed for small bug fixes, copy or UI tweaks, configuration-only changes, or simple internal edits.
@@ -118,6 +120,7 @@ This repository also includes an optional Claude Code marketplace wrapper:
 /plugin install ko-github-issues@ko-skill-marketplace
 /plugin install ko-viral-formats@ko-skill-marketplace
 /plugin install ko-pr-review@ko-skill-marketplace
+/plugin install ko-clean@ko-skill-marketplace
 ```
 
 The core skills remain platform-neutral. The `.claude-plugin/` files only provide Claude Code distribution metadata.
